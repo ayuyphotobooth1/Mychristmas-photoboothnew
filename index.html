@@ -1,0 +1,637 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Christmas Photo Booth — Ayuy Studio Photo Booth</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Great+Vibes&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg-deep: #0f241b;
+      --bg-card: #173528;
+      --bg-panel: #204736;
+      --accent-red: #e63946;
+      --accent-gold: #ffd166;
+      --cream: #fffaf2;
+      --text-soft: #d9efe4;
+      --border-soft: rgba(255, 209, 102, 0.35);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      background: radial-gradient(circle at top, #1d4635 0%, var(--bg-deep) 72%);
+      color: var(--cream);
+      min-height: 100vh;
+      padding: 20px 14px 42px;
+    }
+
+    .container {
+      max-width: 520px;
+      margin: 0 auto;
+    }
+
+    .header {
+      text-align: center;
+      margin-bottom: 18px;
+    }
+
+    .badge {
+      display: inline-block;
+      background: rgba(255, 209, 102, 0.14);
+      border: 1px solid var(--border-soft);
+      color: var(--accent-gold);
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 1.4px;
+      padding: 5px 12px;
+      border-radius: 999px;
+      margin-bottom: 8px;
+    }
+
+    .script-title {
+      font-family: 'Great Vibes', cursive;
+      font-size: 46px;
+      line-height: 1.1;
+      color: var(--accent-gold);
+      text-shadow: 0 2px 12px rgba(255, 209, 102, 0.25);
+    }
+
+    .subtitle {
+      font-size: 13px;
+      color: var(--text-soft);
+      margin-top: 6px;
+      line-height: 1.45;
+    }
+
+    .card {
+      background: var(--bg-card);
+      border: 1px solid var(--border-soft);
+      border-radius: 22px;
+      padding: 16px;
+      box-shadow: 0 14px 34px rgba(0, 0, 0, 0.35);
+    }
+
+    .camera-box {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 4 / 3;
+      background: #091610;
+      border-radius: 16px;
+      overflow: hidden;
+      border: 1.5px solid var(--border-soft);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    video {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      transform: scaleX(-1);
+      transition: filter 0.2s ease;
+    }
+
+    .camera-placeholder {
+      text-align: center;
+      padding: 18px;
+      font-size: 13px;
+      color: #c7e6d7;
+      line-height: 1.5;
+    }
+
+    .countdown-overlay {
+      position: absolute;
+      inset: 0;
+      background: rgba(9, 22, 16, 0.45);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      font-size: 64px;
+      font-weight: 700;
+      color: var(--accent-gold);
+      text-shadow: 0 4px 18px rgba(0, 0, 0, 0.6);
+      pointer-events: none;
+    }
+
+    .flash-overlay {
+      position: absolute;
+      inset: 0;
+      background: #fff;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.15s ease;
+    }
+
+    .shots-progress {
+      display: grid;
+      grid-template-columns: repeat(8, 1fr);
+      gap: 6px;
+      margin: 14px 0;
+    }
+
+    .shot-pill {
+      height: 30px;
+      border-radius: 9px;
+      background: var(--bg-panel);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text-soft);
+    }
+
+    .shot-pill.done {
+      border-color: var(--accent-gold);
+      background: rgba(255, 209, 102, 0.18);
+      color: var(--accent-gold);
+    }
+
+    .section-label {
+      text-align: center;
+      font-size: 11px;
+      letter-spacing: 1.3px;
+      color: var(--text-soft);
+      font-weight: 700;
+      margin-bottom: 10px;
+    }
+
+    .mode-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+
+    .mode-btn {
+      padding: 10px 10px;
+      border-radius: 12px;
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      background: var(--bg-panel);
+      color: var(--cream);
+      font-family: inherit;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      text-align: center;
+    }
+
+    .mode-btn.active {
+      background: var(--accent-gold);
+      color: #10261d;
+      border-color: var(--accent-gold);
+    }
+
+    .sticker-panel {
+      display: none;
+      background: rgba(9, 22, 16, 0.45);
+      border: 1px solid var(--border-soft);
+      border-radius: 14px;
+      padding: 12px;
+      margin-bottom: 14px;
+    }
+
+    .sticker-panel.show {
+      display: block;
+    }
+
+    .sticker-hint {
+      font-size: 11px;
+      color: var(--text-soft);
+      text-align: center;
+      margin-bottom: 10px;
+      line-height: 1.4;
+    }
+
+    .sticker-list {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+
+    .sticker-chip {
+      width: 42px;
+      height: 42px;
+      border-radius: 12px;
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      background: var(--bg-panel);
+      font-size: 21px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: transform 0.15s ease, border-color 0.15s ease;
+    }
+
+    .sticker-chip:hover {
+      transform: scale(1.08);
+      border-color: var(--accent-gold);
+    }
+
+    .sticker-actions {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      font-size: 11px;
+      color: var(--text-soft);
+    }
+
+    .btn-mini {
+      padding: 6px 10px;
+      border-radius: 9px;
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      background: var(--bg-panel);
+      color: var(--cream);
+      font-family: inherit;
+      font-size: 11px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .btn-primary {
+      width: 100%;
+      padding: 13px 16px;
+      border: none;
+      border-radius: 14px;
+      background: linear-gradient(135deg, #e63946, #b81d2b);
+      color: #fff;
+      font-family: inherit;
+      font-size: 15px;
+      font-weight: 700;
+      cursor: pointer;
+      box-shadow: 0 6px 18px rgba(230, 57, 70, 0.35);
+    }
+
+    .btn-primary:disabled {
+      opacity: 0.6;
+      cursor: not-allowed;
+    }
+
+    .result-section {
+      display: none;
+      margin-top: 16px;
+      text-align: center;
+    }
+
+    .result-section.show {
+      display: block;
+    }
+
+    .strip-preview {
+      width: 100%;
+      border-radius: 16px;
+      border: 1.5px solid var(--border-soft);
+      margin-bottom: 14px;
+      box-shadow: 0 10px 24px rgba(0, 0, 0, 0.35);
+    }
+
+    .action-stack {
+      display: grid;
+      gap: 10px;
+    }
+
+    .btn-secondary {
+      width: 100%;
+      padding: 11px 14px;
+      border-radius: 12px;
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      background: var(--bg-panel);
+      color: var(--cream);
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .footer-note {
+      text-align: center;
+      margin-top: 22px;
+      font-size: 11px;
+      letter-spacing: 0.8px;
+      color: var(--text-soft);
+    }
+
+    .footer-note .script-mini {
+      font-family: 'Great Vibes', cursive;
+      font-size: 30px;
+      color: var(--accent-gold);
+      display: block;
+      margin-bottom: 4px;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="header">
+      <div class="badge">AYUY STUDIO PHOTO BOOTH • CHRISTMAS EDITION</div>
+      <h1 class="script-title">Merry Christmas</h1>
+      <p class="subtitle">Ambil 8 pose seru &amp; pilih gaya foto atau pasang stiker Natal favoritmu</p>
+    </div>
+
+    <div class="card">
+      <div class="camera-box">
+        <video id="video" autoplay playsinline muted></video>
+        <div id="cameraPlaceholder" class="camera-placeholder">
+          Kamera belum aktif atau belum diizinkan.<br />Pastikan izin kamera sudah aktif di browser.
+        </div>
+        <div id="countdown" class="countdown-overlay">3</div>
+        <div id="flash" class="flash-overlay"></div>
+      </div>
+
+      <div class="shots-progress">
+        <div class="shot-pill" data-idx="0">1</div>
+        <div class="shot-pill" data-idx="1">2</div>
+        <div class="shot-pill" data-idx="2">3</div>
+        <div class="shot-pill" data-idx="3">4</div>
+        <div class="shot-pill" data-idx="4">5</div>
+        <div class="shot-pill" data-idx="5">6</div>
+        <div class="shot-pill" data-idx="6">7</div>
+        <div class="shot-pill" data-idx="7">8</div>
+      </div>
+
+      <div class="section-label">PILIH GAYA FOTO (1–4)</div>
+      <div class="mode-grid" id="captureModes">
+        <button type="button" class="mode-btn active" data-mode="natural">1. 🌿 Natural</button>
+        <button type="button" class="mode-btn" data-mode="polaroid">2. ✨ Dreamy Polaroid</button>
+        <button type="button" class="mode-btn" data-mode="bw">3. 🖤 Black &amp; White</button>
+        <button type="button" class="mode-btn" data-mode="sticker">4. 🎄 Stiker Natal</button>
+      </div>
+
+      <div id="captureStickerPanel" class="sticker-panel">
+        <div class="sticker-hint">
+          Klik stiker Natal di bawah untuk menempelkannya ke strip foto (bisa juga dipasang setelah foto selesai):
+        </div>
+        <div class="sticker-list">
+          <button type="button" class="sticker-chip" data-sticker="🎄">🎄</button>
+          <button type="button" class="sticker-chip" data-sticker="🎅">🎅</button>
+          <button type="button" class="sticker-chip" data-sticker="🎁">🎁</button>
+          <button type="button" class="sticker-chip" data-sticker="⭐">⭐</button>
+          <button type="button" class="sticker-chip" data-sticker="❄️">❄️</button>
+          <button type="button" class="sticker-chip" data-sticker="🦌">🦌</button>
+          <button type="button" class="sticker-chip" data-sticker="🔔">🔔</button>
+          <button type="button" class="sticker-chip" data-sticker="🍪">🍪</button>
+        </div>
+        <div class="sticker-actions">
+          <span id="stickerCountText">Stiker terpasang: 0</span>
+          <div>
+            <button type="button" class="btn-mini" id="undoStickerBtn">↩️ Hapus 1</button>
+            <button type="button" class="btn-mini" id="clearStickerBtn">🗑️ Kosongkan</button>
+          </div>
+        </div>
+      </div>
+
+      <button id="startBtn" type="button" class="btn-primary">🎄 Mulai Foto (8 Pose)</button>
+
+      <div id="resultSection" class="result-section">
+        <div class="section-label" style="margin-top: 8px;">HASIL 2 STRIP FOTO</div>
+        <img id="stripPreview" class="strip-preview" alt="Hasil Christmas Photo Booth" />
+
+        <div class="section-label">ATUR EFEK &amp; STIKER DI STRIP</div>
+        <div class="mode-grid" id="resultModes">
+          <button type="button" class="mode-btn active" data-mode="natural">1. 🌿 Natural</button>
+          <button type="button" class="mode-btn" data-mode="polaroid">2. ✨ Dreamy Polaroid</button>
+          <button type="button" class="mode-btn" data-mode="bw">3. 🖤 Black &amp; White</button>
+          <button type="button" class="mode-btn" data-mode="sticker">4. 🎄 Stiker Natal</button>
+        </div>
+
+        <div id="resultStickerPanel" class="sticker-panel">
+          <div class="sticker-hint">
+            Tap stiker Natal untuk langsung menambahkannya ke strip foto:
+          </div>
+          <div class="sticker-list">
+            <button type="button" class="sticker-chip" data-sticker="🎄">🎄</button>
+            <button type="button" class="sticker-chip" data-sticker="🎅">🎅</button>
+            <button type="button" class="sticker-chip" data-sticker="🎁">🎁</button>
+            <button type="button" class="sticker-chip" data-sticker="⭐">⭐</button>
+            <button type="button" class="sticker-chip" data-sticker="❄️">❄️</button>
+            <button type="button" class="sticker-chip" data-sticker="🦌">🦌</button>
+            <button type="button" class="sticker-chip" data-sticker="🔔">🔔</button>
+            <button type="button" class="sticker-chip" data-sticker="🍪">🍪</button>
+          </div>
+          <div class="sticker-actions">
+            <span id="resultStickerCountText">Stiker terpasang: 0</span>
+            <div>
+              <button type="button" class="btn-mini" id="resultUndoStickerBtn">↩️ Hapus 1</button>
+              <button type="button" class="btn-mini" id="resultClearStickerBtn">🗑️ Kosongkan</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="action-stack">
+          <button id="downloadBtn" type="button" class="btn-primary">⬇️ Simpan 2 Strip Foto</button>
+          <button id="retakeBtn" type="button" class="btn-secondary">🔁 Foto Ulang</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="footer-note">
+      <span class="script-mini">Ayuy Studio Photo Booth</span>
+      🔒 PHOTOS STAY ON YOUR DEVICE • 100% PRIVATE
+    </div>
+  </div>
+
+  <canvas id="captureCanvas" style="display:none;"></canvas>
+  <canvas id="stripCanvas" style="display:none;"></canvas>
+
+  <script>
+    const video = document.getElementById('video');
+    const cameraPlaceholder = document.getElementById('cameraPlaceholder');
+    const countdownEl = document.getElementById('countdown');
+    const flashEl = document.getElementById('flash');
+    const startBtn = document.getElementById('startBtn');
+    const retakeBtn = document.getElementById('retakeBtn');
+    const downloadBtn = document.getElementById('downloadBtn');
+    const resultSection = document.getElementById('resultSection');
+    const stripPreview = document.getElementById('stripPreview');
+    const captureCanvas = document.getElementById('captureCanvas');
+    const stripCanvas = document.getElementById('stripCanvas');
+
+    const captureStickerPanel = document.getElementById('captureStickerPanel');
+    const resultStickerPanel = document.getElementById('resultStickerPanel');
+    const stickerCountText = document.getElementById('stickerCountText');
+    const resultStickerCountText = document.getElementById('resultStickerCountText');
+
+    let currentMode = 'natural'; // 'natural' | 'polaroid' | 'bw' | 'sticker'
+    let toneFilter = 'natural';  // 'natural' | 'polaroid' | 'bw'
+    let capturedFrames = [];
+    let placedStickers = [];
+    let isCapturing = false;
+    let streamRef = null;
+
+    // Posisi titik stiker yang tertata rapi di sekitar bingkai & strip
+    const stickerSlots = [
+      { x: 110, y: 80, size: 64, rot: -0.18 },
+      { x: 1090, y: 82, size: 64, rot: 0.18 },
+      { x: 320, y: 120, size: 54, rot: 0.1 },
+      { x: 880, y: 120, size: 54, rot: -0.1 },
+      { x: 598, y: 260, size: 58, rot: 0.14 },
+      { x: 598, y: 640, size: 58, rot: -0.14 },
+      { x: 598, y: 1020, size: 58, rot: 0.12 },
+      { x: 598, y: 1400, size: 58, rot: -0.12 },
+      { x: 140, y: 1650, size: 66, rot: -0.15 },
+      { x: 1060, y: 1650, size: 66, rot: 0.15 },
+      { x: 260, y: 1755, size: 54, rot: 0.08 },
+      { x: 940, y: 1755, size: 54, rot: -0.08 }
+    ];
+
+    function getToneCss(tone) {
+      if (tone === 'bw') return 'grayscale(100%) contrast(1.12)';
+      // Dreamy Polaroid: hangat, lembut, sedikit bercahaya (soft dreamy glow)
+      if (tone === 'polaroid') return 'contrast(0.95) brightness(1.09) saturate(1.18) sepia(0.18)';
+      return 'none';
+    }
+
+    function applyVideoTone() {
+      video.style.filter = getToneCss(toneFilter);
+    }
+
+    function updateStickerCounter() {
+      const label = `Stiker terpasang: ${placedStickers.length}`;
+      stickerCountText.textContent = label;
+      resultStickerCountText.textContent = label;
+    }
+
+    function setMode(mode) {
+      currentMode = mode;
+      if (mode === 'natural' || mode === 'polaroid' || mode === 'bw') {
+        toneFilter = mode;
+        applyVideoTone();
+      }
+
+      const showSticker = (mode === 'sticker');
+      captureStickerPanel.classList.toggle('show', showSticker);
+      resultStickerPanel.classList.toggle('show', showSticker);
+
+      document.querySelectorAll('#captureModes .mode-btn, #resultModes .mode-btn').forEach(btn => {
+        btn.classList.toggle('active', btn.dataset.mode === mode);
+      });
+
+      if (capturedFrames.length === 8) {
+        renderTwoStrips();
+      }
+    }
+
+    document.querySelectorAll('#captureModes .mode-btn, #resultModes .mode-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        setMode(btn.dataset.mode);
+      });
+    });
+
+    function addSticker(emoji) {
+      const slot = stickerSlots[placedStickers.length % stickerSlots.length];
+      placedStickers.push({ emoji, ...slot });
+      updateStickerCounter();
+      if (currentMode !== 'sticker') {
+        setMode('sticker');
+      } else if (capturedFrames.length === 8) {
+        renderTwoStrips();
+      }
+    }
+
+    function undoSticker() {
+      if (placedStickers.length > 0) {
+        placedStickers.pop();
+        updateStickerCounter();
+        if (capturedFrames.length === 8) renderTwoStrips();
+      }
+    }
+
+    function clearStickers() {
+      placedStickers = [];
+      updateStickerCounter();
+      if (capturedFrames.length === 8) renderTwoStrips();
+    }
+
+    document.querySelectorAll('.sticker-chip').forEach(chip => {
+      chip.addEventListener('click', () => addSticker(chip.dataset.sticker));
+    });
+
+    document.getElementById('undoStickerBtn').addEventListener('click', undoSticker);
+    document.getElementById('resultUndoStickerBtn').addEventListener('click', undoSticker);
+    document.getElementById('clearStickerBtn').addEventListener('click', clearStickers);
+    document.getElementById('resultClearStickerBtn').addEventListener('click', clearStickers);
+
+    async function initCamera() {
+      try {
+        if (streamRef) {
+          streamRef.getTracks().forEach(t => t.stop());
+        }
+        const stream = await navigator.mediaDevices.getUserMedia({
+          video: { facingMode: 'user', width: { ideal: 1280 }, height: { ideal: 960 } },
+          audio: false
+        });
+        streamRef = stream;
+        video.srcObject = stream;
+        cameraPlaceholder.style.display = 'none';
+        applyVideoTone();
+      } catch (err) {
+        cameraPlaceholder.style.display = 'block';
+      }
+    }
+
+    function sleep(ms) {
+      return new Promise(resolve => setTimeout(resolve, ms));
+    }
+
+    function resetProgressPills() {
+      document.querySelectorAll('.shot-pill').forEach((pill, i) => {
+        pill.classList.remove('done');
+        pill.textContent = String(i + 1);
+      });
+    }
+
+    function markShotDone(index) {
+      const pill = document.querySelector(`.shot-pill[data-idx="${index}"]`);
+      if (pill) {
+        pill.classList.add('done');
+        pill.textContent = '✓';
+      }
+    }
+
+    function takeSinglePhoto() {
+      const w = video.videoWidth || 800;
+      const h = video.videoHeight || 600;
+      captureCanvas.width = w;
+      captureCanvas.height = h;
+      const ctx = captureCanvas.getContext('2d');
+      ctx.save();
+      ctx.translate(w, 0);
+      ctx.scale(-1, 1);
+      ctx.drawImage(video, 0, 0, w, h);
+      ctx.restore();
+
+      flashEl.style.opacity = '0.85';
+      setTimeout(() => {
+        flashEl.style.opacity = '0';
+      }, 150);
+
+      return captureCanvas.toDataURL('image/png');
+    }
+
+    function drawStickersOnCanvas(ctx) {
+      if (!placedStickers.length) return;
+      ctx.save();
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      placedStickers.forEach(item => {
+        ctx.save();
+        ctx.translate(item.x, item.y);
+        ctx.rotate(item.rot);
+        ctx.font = `${item.size}px "Apple Color Emoji", "Segoe UI Emoji", "Noto Color Emoji", sans-serif`;
+        ctx.fillText(item.emoji, 0, 0);
+        ctx.restore();
+      }
